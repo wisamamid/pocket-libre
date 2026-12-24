@@ -111,6 +111,7 @@ async def sync_new_recordings(
     summary_style: str = "meeting",
     anthropic_key=None,  # an llm.LLM (or an Anthropic API key); None: no summaries
     hf_token: str | None = None,
+    require_verified: bool = False,
 ) -> int:
     """Download every recording not already on disk. Returns the count."""
     from pocket_libre.commands import (
@@ -133,6 +134,7 @@ async def sync_new_recordings(
         return 0
 
     synced = 0
+    failed = 0
     for rec in new_recs:
         rec_dir = out_root / rec.date
         rec_dir.mkdir(parents=True, exist_ok=True)
@@ -140,7 +142,8 @@ async def sync_new_recordings(
 
         console.print(f"[dim]Downloading {rec.date}/{rec.timestamp}...[/dim]")
         data, verified = await download_checked(address, session_key, rec)
-        if not data:
+        if not data or (require_verified and not verified):
+            failed += 1
             continue
 
         save_recording(audio_path, data, verified, rec)  # already trimmed to the first MP3 frame
@@ -155,6 +158,8 @@ async def sync_new_recordings(
             except Exception as e:
                 console.print(f"[yellow]Processing failed for {rec.timestamp}: {e}[/yellow]")
 
+    if require_verified and failed:
+        raise RuntimeError(f"Saved {synced} recording(s). {failed} could not be verified.")
     return synced
 
 

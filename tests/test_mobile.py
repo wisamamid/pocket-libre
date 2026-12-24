@@ -1,0 +1,86 @@
+import asyncio
+import base64
+from threading import Event
+
+from fastapi.testclient import TestClient
+
+from pocket_libre.web import mobile
+
+PASSWORD = "test-only-password-long-enough"
+HEADERS = {
+    "Authorization": "Basic " + base64.b64encode(f"pocket:{PASSWORD}".encode()).decode(),
+    "X-Pocket-Action": "1",
+}
+
+
+def client_for(root):
+    return TestClient(mobile.create_app(root, PASSWORD, "base", "llama3.2:latest", 0))
+
+
+def test_mobile_upload_permissions_deduplication_and_playback(tmp_path, monkeypatch):
+    monkeypatch.setattr(mobile, "check_audio", lambda path: None)
+    monkeypatch.setattr(mobile, "MAX_UPLOAD", 12)
+    monkeypatch.setattr(mobile.Processor, "process", lambda self, entry: None)
+    payload = b"audio bytes"
+    headers = {**HEADERS, "X-Audio-Name": "Voice%20Memo.m4a"}
+
+    with client_for(tmp_path) as client:
+        assert client.get("/api/library").status_code == 401
+        assert client.get("/", headers=HEADERS).headers["Cache-Control"] == "private, no-store"
+        assert client.post("/api/sync", headers={"Authorization": HEADERS["Authorization"]}).status_code == 403
+        assert client.post("/api/import", headers=headers, content=b"").status_code == 400
+        assert client.post("/api/import", headers=headers, content=payload * 2).status_code == 413
+        assert client.post("/api/import", headers=headers, content=iter([payload, payload])).status_code == 413
+
+        first = client.post("/api/import", headers=headers, content=payload)
+        assert first.status_code == 200
+        assert first.json()["name"] == "Voice Memo.m4a"
+        assert client.post("/api/import", headers=headers, content=payload).json() == first.json()
+        key = first.json()["key"]
+        audio = f"/api/library/imports/{key}/audio"
+        assert client.get(audio).status_code == 401
+        response = client.get(audio, headers={**HEADERS, "Range": "bytes=0-4"})
+        assert response.status_code == 206
+        assert response.content == payload[:5]
+        assert client.get(f"{audio}?download=true", headers=HEADERS).headers[
+            "Content-Disposition"
+        ].startswith("attachment;")
+        assert client.get("/api/library/%2e%2e/outside/audio", headers=HEADERS).status_code == 404
+
+    assert len(list((tmp_path / "imports").iterdir())) == 1
+
+
+def test_queued_sync_survives_request_and_processes_audio(tmp_path, monkeypatch):
+    monkeypatch.setattr(mobile, "device_settings", lambda: ("address", "key"))
+    allow_download = Event()
+    processed = Event()
+
+    async def sync(address, key, root, require_verified):
+        assert require_verified
+        assert await asyncio.to_thread(allow_download.wait, 5)
+        audio = root / "2026-12-24" / "20261224120000.mp3"
+        audio.parent.mkdir()
+        audio.write_bytes(b"test audio")
+        return 1
+
+    def process(self, entry):
+        entry.transcript.write_text("Test transcript")
+        entry.summary.write_text("Test summary")
+        processed.set()
+
+    monkeypatch.setattr(mobile, "sync_new_recordings", sync)
+    monkeypatch.setattr(mobile.Processor, "process", process)
+
+    with client_for(tmp_path) as client:
+        assert client.post("/api/sync", headers=HEADERS).status_code == 202
+        assert client.get("/api/library", headers=HEADERS).json()["sync"] in {"queued", "running"}
+        allow_download.set()
+        assert processed.wait(5)
+        library = client.get("/api/library", headers=HEADERS).json()
+        assert library["sync"] == "done"
+        assert library["recordings"][0]["summary"]
+
+    with client_for(tmp_path) as client:
+        files = "/api/library/2026-12-24/20261224120000"
+        assert client.get(f"{files}/transcript", headers=HEADERS).text == "Test transcript"
+        assert client.get(f"{files}/summary", headers=HEADERS).text == "Test summary"

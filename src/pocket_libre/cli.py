@@ -1879,5 +1879,40 @@ def web(host: str, port: int, no_browser: bool):
     uvicorn.run("pocket_libre.web.app:app", host=host, port=port, log_level="warning")
 
 
+@cli.command()
+@click.option("--port", default=8266, type=click.IntRange(1, 65535), show_default=True)
+@click.option("--sync-interval", default=60.0, type=click.FloatRange(min=0), show_default=True,
+              help="Seconds between nearby Pocket checks. Use 0 for manual sync only.")
+@click.option("--whisper-model", default="base", show_default=True)
+@click.option("--summary-model", default="llama3.2:latest", show_default=True)
+@click.option("--output-dir", default=None, help="Mac library directory.")
+@click.pass_context
+def mobile(ctx, port, sync_interval, whisper_model, summary_model, output_dir):
+    """Serve the password-protected Mac and iPhone recording library."""
+    import os
+    from secrets import token_urlsafe
+
+    import uvicorn
+
+    from pocket_libre.config import CONFIG_DIR
+    from pocket_libre.web.mobile import create_app
+
+    CONFIG_DIR.mkdir(parents=True, mode=0o700, exist_ok=True)
+    password_file = CONFIG_DIR / "mobile-password"
+    if not password_file.exists():
+        with open(password_file, "x", encoding="utf-8",
+                  opener=lambda path, flags: os.open(path, flags, 0o600)) as file:
+            file.write(token_urlsafe(32) + "\n")
+    password = password_file.read_text(encoding="utf-8").strip()
+    if len(password) < 24:
+        raise click.ClickException(f"Invalid mobile password file at {password_file}.")
+    root = Path(get_output_dir(ctx.obj["config"], output_dir))
+    root.mkdir(parents=True, mode=0o700, exist_ok=True)
+    app = create_app(root, password, whisper_model, summary_model, sync_interval)
+    click.echo(f"Pocket Libre library: http://127.0.0.1:{port}")
+    click.echo(f"Sign in as pocket. Password file: {password_file}")
+    uvicorn.run(app, host="127.0.0.1", port=port, proxy_headers=False, access_log=False)
+
+
 if __name__ == "__main__":
     cli()

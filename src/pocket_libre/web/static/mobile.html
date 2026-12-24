@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-title" content="Pocket Libre">
+  <meta name="theme-color" content="#f6f4ee">
+  <title>Pocket Libre</title>
+  <link rel="stylesheet" href="/assets/mobile.css">
+  <script defer src="/assets/mobile.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="brand">Pocket Libre</p>
+      <h1>Recordings</h1>
+      <div class="actions">
+        <label class="button primary">Import audio<input id="files" type="file" multiple
+          accept=".mp3,.m4a,.wav,.aac,.flac,.aiff,.ogg,.opus,audio/*"></label>
+        <button id="sync" disabled>Sync Pocket</button>
+      </div>
+      <p id="status" role="status">Connecting to the Mac mini…</p>
+      <p id="upload" role="status" hidden></p>
+    </header>
+    <section id="detail" hidden aria-label="Recording details">
+      <button id="back" type="button">Back to recordings</button>
+      <h2 id="title"></h2>
+      <audio controls preload="metadata" id="audio"></audio>
+      <div class="actions" id="links"></div>
+      <p id="processing" role="status"></p>
+      <details open id="summary"><summary>Summary</summary><pre></pre></details>
+      <details id="transcript"><summary>Transcript</summary><pre></pre></details>
+    </section>
+    <section id="library" aria-label="Recording library">
+      <label for="search">Find a recording</label>
+      <input type="search" id="search" placeholder="Name or date">
+      <ul id="recordings"></ul>
+      <p id="empty" hidden></p>
+    </section>
+  </main>
+</body>
+</html>

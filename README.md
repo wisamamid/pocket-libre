@@ -166,6 +166,10 @@ Full protocol details are in [PROTOCOL.md](PROTOCOL.md).
 
 ### Web interface
 
+For a Mac mini library you can open in iPhone Safari, see the
+[Mac and iPhone setup](docs/mac-iphone.md). It uses the `pocket-libre mobile`
+command for background Pocket sync, phone uploads, and local processing.
+
 ```bash
 pocket-libre web
 ```

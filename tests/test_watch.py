@@ -148,3 +148,37 @@ async def _true():
 
 async def _false():
     return False
+
+
+async def test_verified_sync_keeps_only_complete_recordings(tmp_path, monkeypatch):
+    from pocket_libre import commands
+    from pocket_libre.watch import sync_new_recordings
+
+    good = commands.Recording("2026-12-24", "20261224120000", 5)
+    incomplete = commands.Recording("2026-12-24", "20261224120100", 5)
+
+    class Commander:
+        def __init__(self, address):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def authenticate(self, key):
+            return True
+
+        async def list_all_recordings(self):
+            return [good, incomplete]
+
+    async def download(address, key, recording):
+        return b"audio", recording == good
+
+    monkeypatch.setattr(commands, "PocketCommander", Commander)
+    monkeypatch.setattr(commands, "download_checked", download)
+    with pytest.raises(RuntimeError, match="1 could not be verified"):
+        await sync_new_recordings("address", "key", tmp_path, require_verified=True)
+    assert commands.has_complete_copy(tmp_path / good.date / good.filename, good)
+    assert not (tmp_path / incomplete.date / incomplete.filename).exists()
