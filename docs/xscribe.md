@@ -20,6 +20,12 @@ Use `xscribe.wisamamid.com` in the Cloudflare account that manages `wisamamid.co
 
 ## Install on an iPhone
 
+For internal TestFlight access on the Xische team, open TestFlight with your invited
+Apple Account, select **X-Scribe**, and install the latest build. Continue with
+step 3 below. The beta is managed in [App Store Connect](https://appstoreconnect.apple.com/apps/6839596559/testflight/ios).
+
+For a local development install from this checkout:
+
 1. Open `ios/XScribe.xcodeproj` in Xcode on the Mac. Add your Apple Account in Xcode Settings and choose your team under **XScribe → Signing & Capabilities**.
 2. Connect your iPhone, approve the trust prompt, and enable Developer Mode if prompted. Select the iPhone as the run destination and press **Run**.
 3. In XScribe, open **Settings**, confirm the HTTPS library address, and enter the Mac library password and the same Pocket session key you use on the Mac. Keys are stored in iPhone Keychain.
