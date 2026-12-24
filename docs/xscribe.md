@@ -39,3 +39,11 @@ Xcode's free Personal Team is suitable for initial testing and requires periodic
 - iPhone uploads use the library's 90 MB per-file limit. The app keeps unsent originals for retry.
 - The iPhone Bluetooth path supports the Pocket device family described in `PROTOCOL.md`. Firmware and transfer behavior need to be verified on the actual device.
 - Live meeting capture from the Mac, calendar integration, and assigning real names across recordings are future work.
+
+## Verify on an iPhone 17 simulator
+
+Select **iPhone 17** in Xcode and run the XScribe scheme. Keep normal simulator signing enabled because XScribe stores its password in Keychain. The ordinary test run checks that a pending recording survives reopening the queue.
+
+For the Mac integration test, use a disposable iPhone simulator and a loopback TLS certificate for `localhost`. Install the test CA in that simulator with `xcrun simctl keychain DEVICE add-root-cert CA.pem`. With speaker labels configured on the Mac, run `python scripts/ios-simulator-origin.py TWO-VOICE.wav TEST-DIR` in the Pocket Libre environment. Use a fresh test directory containing the TLS certificate and key as `server.pem` and `server.key`.
+
+Set `XSCRIBE_SIM_ORIGIN` to `https://localhost:18443` and `XSCRIBE_SIM_PASSWORD` to the generated `TEST-DIR/test-password` value in the test target's environment. Run `testReconnectUploadsAndProcessesRecordingOnMac`. The test uses an isolated Mac library and a simulated Access cookie, and checks that the received audio matches the original with two speaker labels and a summary.
