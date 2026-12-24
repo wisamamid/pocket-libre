@@ -11,9 +11,13 @@ from functools import cached_property
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from pocket_libre.analyze import chat_with_recording
 from pocket_libre.commands import needs_download
+from pocket_libre.config import load_config, resolve_hf_token
+from pocket_libre.diarize import CommunityDiarizer, merge_transcript_with_speakers
 from pocket_libre.llm import LLM
-from pocket_libre.summarize import format_time, summarize_transcript
+from pocket_libre.search import matcher, parse_line, recording_time
+from pocket_libre.summarize import format_time, format_transcript_for_summary, summarize_transcript
 
 IMPORT_FORMATS = {
     ".m4a": "mov", ".mp3": "mp3", ".wav": "wav", ".aac": "aac",
@@ -52,19 +56,26 @@ class Entry:
     def error(self) -> Path:
         return self.audio.with_name(f"{self.audio.stem}_processing-error.txt")
 
+    @property
+    def speakers(self) -> Path:
+        return self.audio.with_name(f"{self.audio.stem}_speakers.txt")
+
+    @property
+    def notes(self) -> Path:
+        return self.audio.with_name(f"{self.audio.stem}_notes.md")
+
+    @property
+    def export(self) -> Path:
+        return self.audio.with_name(f"{self.audio.stem}_recording.md")
+
     def metadata(self) -> dict:
         name = self.key
         timestamp = self.audio.stat().st_mtime
         if self.group == "imports":
             name = (self.audio.parent / "name.txt").read_text(encoding="utf-8")
         else:
-            stamp = f"20{self.key[2:]}" if self.key.startswith("PH") else self.key
-            try:
-                timestamp = datetime.strptime(stamp, "%Y%m%d%H%M%S").replace(
-                    tzinfo=timezone.utc,
-                ).timestamp()
-            except ValueError:
-                pass
+            if recorded := recording_time(self.key):
+                timestamp = recorded.timestamp()
         return {
             "group": self.group,
             "key": self.key,
@@ -73,6 +84,8 @@ class Entry:
             "transcript": self.transcript.is_file(),
             "summary": self.summary.is_file(),
             "failed": self.error.is_file(),
+            "speakers": self.speakers.is_file(),
+            "export": self.export.is_file(),
         }
 
 
@@ -136,11 +149,77 @@ def write_text(path: Path, value: str) -> None:
             temp.unlink(missing_ok=True)
 
 
+def export_markdown(entry: Entry) -> None:
+    metadata = entry.metadata()
+    recorded = datetime.fromtimestamp(metadata["timestamp"], timezone.utc).isoformat()
+    sections = [f"# {metadata['name']}", f"Recorded or imported {recorded}"]
+    for label, path in (("Summary", entry.summary), ("Notes", entry.notes),
+                        ("Transcript", entry.transcript)):
+        if path.is_file() and (content := path.read_text(encoding="utf-8").strip()):
+            sections.append(f"## {label}\n\n{content}")
+    write_text(entry.export, "\n\n".join(sections) + "\n")
+
+
+def search_library(root: Path, query: str) -> list[dict]:
+    match = matcher(query)
+    rows = sorted(entries(root), key=lambda entry: entry.metadata()["timestamp"], reverse=True)
+    found = []
+    for entry in rows:
+        metadata = entry.metadata()
+        if match(metadata["name"] + " " + entry.group):
+            found.append(metadata)
+        elif entry.transcript.is_file():
+            with entry.transcript.open(encoding="utf-8", errors="replace") as file:
+                for number, raw in enumerate(file, 1):
+                    line = parse_line(number, raw)
+                    if match(line.text):
+                        found.append({**metadata, "match": raw.strip()[:300]})
+                        break
+        if len(found) >= 100:
+            break
+    return found
+
+
+def answer_question(entry: Entry, question: str, llm: LLM) -> str:
+    transcript = entry.transcript.read_text(encoding="utf-8")
+    if len(transcript) <= 6000:
+        return chat_with_recording(transcript, question, llm)
+
+    # Rank passages by overlap with the question while preserving chronology.
+    terms = set(re.findall(r"[^\W\d_]{3,}", question.casefold()))
+    passages = [transcript[index:index + 1500] for index in range(0, len(transcript), 1500)]
+    ranked = sorted(
+        range(len(passages)),
+        key=lambda index: len(terms & set(re.findall(r"[^\W\d_]{3,}", passages[index].casefold()))),
+        reverse=True,
+    )
+    excerpt = "\n\n".join(passages[index] for index in sorted(ranked[:3]))
+    summary = entry.summary.read_text(encoding="utf-8")[:1500] if entry.summary.is_file() else ""
+    context = f"Recording summary:\n{summary}\n\nSelected transcript excerpts:\n{excerpt}"
+    return chat_with_recording(context, question, llm)
+
+
 class Processor:
     def __init__(self, whisper_model: str, summary_model: str):
         self.whisper_model = whisper_model
         self.llm = LLM("openai", model=summary_model, base_url="http://127.0.0.1:11434/v1",
                        timeout=240)
+        self._diarizer = None
+        self._diarizer_token = None
+
+    def needs_speaker_labels(self, entry: Entry) -> bool:
+        return bool(resolve_hf_token(load_config()) and not entry.speakers.is_file())
+
+    def diarize(self, audio_path: str, segments: list[dict], token: str) -> str:
+        if self._diarizer is None or token != self._diarizer_token:
+            self._diarizer = CommunityDiarizer(token)
+            self._diarizer_token = token
+        words = [word for segment in segments for word in (segment.get("words") or [segment])]
+        for word in words:
+            if "text" not in word:
+                word["text"] = word["word"]
+        speakers = self._diarizer(audio_path)
+        return format_transcript_for_summary(merge_transcript_with_speakers(words, speakers))
 
     @cached_property
     def whisper(self):
@@ -149,13 +228,28 @@ class Processor:
         return whisper.load_model(self.whisper_model)
 
     def process(self, entry: Entry) -> None:
-        if not entry.transcript.is_file():
-            result = self.whisper.transcribe(str(entry.audio), verbose=None, fp16=False)
-            transcript = "\n".join(
-                f"[{format_time(segment['start'])}] {segment['text'].strip()}"
-                for segment in result["segments"]
+        token = resolve_hf_token(load_config()) if not entry.speakers.is_file() else None
+        if not entry.transcript.is_file() or token:
+            result = self.whisper.transcribe(
+                str(entry.audio), verbose=None, fp16=False, word_timestamps=bool(token),
             )
-            write_text(entry.transcript, transcript)
+            segments = result["segments"]
+            transcript = "\n".join(
+                f"[{format_time(segment['start'])}] Speech: {segment['text'].strip()}"
+                for segment in segments
+            )
+            if not entry.transcript.exists():
+                write_text(entry.transcript, transcript)
+            if token and transcript:
+                write_text(entry.transcript, self.diarize(str(entry.audio), segments, token))
+
+        if not entry.summary.is_file() or token:
+            self.summarize(entry)
+        export_markdown(entry)
+        if token:
+            write_text(entry.speakers, "Community-1\n")
+
+    def summarize(self, entry: Entry) -> None:
         transcript = entry.transcript.read_text(encoding="utf-8").strip()
         if not transcript:
             write_text(entry.summary, "No speech was transcribed.\n")
@@ -196,7 +290,9 @@ async def process_library(
         for entry in entries(root):
             if stop.is_set():
                 return
-            if entry.error.exists() or (entry.transcript.exists() and entry.summary.exists()):
+            complete = (entry.transcript.exists() and entry.summary.exists()
+                        and entry.export.exists() and not processor.needs_speaker_labels(entry))
+            if entry.error.exists() or complete:
                 continue
             state["processing"] = [entry.group, entry.key]
             try:

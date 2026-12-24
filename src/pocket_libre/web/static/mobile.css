@@ -39,3 +39,6 @@ audio { display: block; width: 100%; margin-bottom: 12px; }
 details { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px 15px; margin-top: 10px; }
 summary { font-weight: 700; cursor: pointer; }
 pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
+form { display: grid; gap: 8px; margin-top: 12px; }
+form button { justify-self: start; }
+form input, form textarea { font: inherit; width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 10px; }

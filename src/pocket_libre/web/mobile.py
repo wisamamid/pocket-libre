@@ -12,8 +12,9 @@ from secrets import compare_digest
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse, PlainTextResponse, Response
+from pydantic import BaseModel, Field
 from starlette.requests import ClientDisconnect
 
 from pocket_libre.config import load_config, resolve_address, resolve_session_key
@@ -21,15 +22,27 @@ from pocket_libre.watch import device_present, sync_new_recordings
 from pocket_libre.web.library import (
     IMPORT_FORMATS,
     Processor,
+    answer_question,
     check_audio,
     entries,
+    export_markdown,
     find_entry,
     process_library,
+    search_library,
+    write_text,
 )
 
 STATIC = Path(__file__).parent / "static"
 MAX_UPLOAD = 90_000_000
 logger = logging.getLogger(__name__)
+
+
+class NotesUpdate(BaseModel):
+    notes: str = Field(max_length=30_000)
+
+
+class Question(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
 
 
 def device_settings() -> tuple[str | None, str]:
@@ -49,6 +62,8 @@ def create_app(
     sync_requested = asyncio.Event()
     state = {"processing": None, "sync": "idle", "sync_message": ""}
     imports = root / "imports"
+    processor = Processor(whisper_model, summary_model)
+    questions = asyncio.Lock()
 
     async def sync_loop():
         while True:
@@ -84,7 +99,7 @@ def create_app(
         with (root / ".mobile.lock").open("a") as lock:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             worker = asyncio.create_task(
-                process_library(root, Processor(whisper_model, summary_model), wake, stop, state),
+                process_library(root, processor, wake, stop, state),
             )
             sync_task = asyncio.create_task(sync_loop())
             try:
@@ -139,6 +154,12 @@ def create_app(
                 key=lambda entry: entry["timestamp"], reverse=True,
             ),
         }
+
+    @app.get("/api/search")
+    async def search(q: str = Query(min_length=1, max_length=200)):
+        if not q.strip():
+            return []
+        return await asyncio.to_thread(search_library, root, q)
 
     @app.post("/api/sync", status_code=202)
     async def sync():
@@ -208,6 +229,36 @@ def create_app(
         wake.set()
         return {"queued": True}
 
+    @app.get("/api/library/{group}/{key}/notes")
+    async def read_notes(group: str, key: str):
+        entry = required_entry(group, key)
+        return {"notes": entry.notes.read_text(encoding="utf-8") if entry.notes.is_file() else ""}
+
+    @app.post("/api/library/{group}/{key}/notes")
+    async def update_notes(group: str, key: str, body: NotesUpdate):
+        entry = required_entry(group, key)
+        write_text(entry.notes, body.notes)
+        if entry.transcript.is_file() and entry.summary.is_file():
+            export_markdown(entry)
+        return {"saved": True}
+
+    @app.post("/api/library/{group}/{key}/ask")
+    async def ask(group: str, key: str, body: Question):
+        entry = required_entry(group, key)
+        if not entry.transcript.is_file():
+            raise HTTPException(409, "Wait for the transcript before asking a question.")
+        if not body.question.strip():
+            raise HTTPException(422, "Enter a question.")
+        if questions.locked():
+            raise HTTPException(409, "Another question is being answered. Try again in a moment.")
+        async with questions:
+            try:
+                answer = await asyncio.to_thread(answer_question, entry, body.question, processor.llm)
+            except Exception as error:
+                logger.exception("Local recording Q&A failed")
+                raise HTTPException(503, "The local Ollama model is unavailable.") from error
+        return {"answer": answer}
+
     @app.get("/api/library/{group}/{key}/{kind}")
     async def files(group: str, key: str, kind: str, download: bool = False):
         entry = required_entry(group, key)
@@ -217,7 +268,7 @@ def create_app(
                 ".aac": "audio/aac", ".flac": "audio/flac", ".aiff": "audio/aiff",
                 ".ogg": "audio/ogg", ".opus": "audio/ogg",
             }[entry.audio.suffix]
-        elif kind in {"transcript", "summary"}:
+        elif kind in {"transcript", "summary", "export"}:
             path, media_type = getattr(entry, kind), "text/plain"
         else:
             raise HTTPException(404)

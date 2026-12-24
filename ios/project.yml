@@ -1,0 +1,38 @@
+name: XScribe
+options:
+  deploymentTarget:
+    iOS: "17.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+targets:
+  XScribe:
+    type: application
+    platform: iOS
+    sources: [XScribe]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.wisamamid.xscribe
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: XScribe
+        INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription: XScribe connects to your Pocket to download completed recordings.
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CURRENT_PROJECT_VERSION: "1"
+        MARKETING_VERSION: "0.1.0"
+  XScribeTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [XScribeTests]
+    dependencies:
+      - target: XScribe
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  XScribe:
+    build:
+      targets:
+        XScribe: all
+    test:
+      targets: [XScribeTests]

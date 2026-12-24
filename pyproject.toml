@@ -47,6 +47,7 @@ diarize = [
     "pyannote.audio>=3.1.0",
     "torch>=2.0.0",
 ]
+speaker-labels = ["pyannote.audio>=4,<5"]
 dev = [
     "ruff>=0.14.0",
     "pytest>=8.0.0",

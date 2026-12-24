@@ -1,0 +1,397 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		132BCD45EDD887D8F31EA7EF /* PocketSync.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC23271326431100267D83C /* PocketSync.swift */; };
+		2050EC8908207F623F8F20C1 /* OfflineQueueTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2467DBE3D132768690E8E456 /* OfflineQueueTests.swift */; };
+		799B8124AC58BFD10FB88C30 /* OfflineQueue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DA72F0D355AD75C9B5B4FE1 /* OfflineQueue.swift */; };
+		E3F6FF2AE407183A0AF9DEF1 /* XScribeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8A622E279FEAD61D663101E /* XScribeApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		438D8B9E290849CDDDF060E8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 2BE38A1717FBDC2CA1C76401 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 9B47EC463254EC52A2FF83C8;
+			remoteInfo = XScribe;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		2467DBE3D132768690E8E456 /* OfflineQueueTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineQueueTests.swift; sourceTree = "<group>"; };
+		7D6CF4C17EE99720AAAC2992 /* XScribeTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = XScribeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		8AC23271326431100267D83C /* PocketSync.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PocketSync.swift; sourceTree = "<group>"; };
+		9DA72F0D355AD75C9B5B4FE1 /* OfflineQueue.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineQueue.swift; sourceTree = "<group>"; };
+		DB311ADF7003DC40BF6B7F2A /* XScribe.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = XScribe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		F8A622E279FEAD61D663101E /* XScribeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XScribeApp.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		1145944B014D51FC9667D6B7 = {
+			isa = PBXGroup;
+			children = (
+				201B48B0931479ECC3CC940B /* XScribe */,
+				22AF7C0A551736BB7EF0844B /* XScribeTests */,
+				DDFCE27A5C7E8FE43B1B25BB /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		201B48B0931479ECC3CC940B /* XScribe */ = {
+			isa = PBXGroup;
+			children = (
+				9DA72F0D355AD75C9B5B4FE1 /* OfflineQueue.swift */,
+				8AC23271326431100267D83C /* PocketSync.swift */,
+				F8A622E279FEAD61D663101E /* XScribeApp.swift */,
+			);
+			path = XScribe;
+			sourceTree = "<group>";
+		};
+		22AF7C0A551736BB7EF0844B /* XScribeTests */ = {
+			isa = PBXGroup;
+			children = (
+				2467DBE3D132768690E8E456 /* OfflineQueueTests.swift */,
+			);
+			path = XScribeTests;
+			sourceTree = "<group>";
+		};
+		DDFCE27A5C7E8FE43B1B25BB /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				DB311ADF7003DC40BF6B7F2A /* XScribe.app */,
+				7D6CF4C17EE99720AAAC2992 /* XScribeTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		808042C6A16B812692B101C6 /* XScribeTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7ED95E26C2B0275377D6A034 /* Build configuration list for PBXNativeTarget "XScribeTests" */;
+			buildPhases = (
+				F3095BCBB6C5FBCC1DD026AA /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				174F57E1F2D6154B7E0E969B /* PBXTargetDependency */,
+			);
+			name = XScribeTests;
+			packageProductDependencies = (
+			);
+			productName = XScribeTests;
+			productReference = 7D6CF4C17EE99720AAAC2992 /* XScribeTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		9B47EC463254EC52A2FF83C8 /* XScribe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 6DDD596ACAC6FECAD9EF662C /* Build configuration list for PBXNativeTarget "XScribe" */;
+			buildPhases = (
+				5CB211ED2D9C9309B1EE8CD5 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = XScribe;
+			packageProductDependencies = (
+			);
+			productName = XScribe;
+			productReference = DB311ADF7003DC40BF6B7F2A /* XScribe.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		2BE38A1717FBDC2CA1C76401 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+				};
+			};
+			buildConfigurationList = 4327AE36E0C8C7401ACFC2AA /* Build configuration list for PBXProject "XScribe" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 1145944B014D51FC9667D6B7;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = DDFCE27A5C7E8FE43B1B25BB /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9B47EC463254EC52A2FF83C8 /* XScribe */,
+				808042C6A16B812692B101C6 /* XScribeTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5CB211ED2D9C9309B1EE8CD5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				799B8124AC58BFD10FB88C30 /* OfflineQueue.swift in Sources */,
+				132BCD45EDD887D8F31EA7EF /* PocketSync.swift in Sources */,
+				E3F6FF2AE407183A0AF9DEF1 /* XScribeApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F3095BCBB6C5FBCC1DD026AA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2050EC8908207F623F8F20C1 /* OfflineQueueTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		174F57E1F2D6154B7E0E969B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 9B47EC463254EC52A2FF83C8 /* XScribe */;
+			targetProxy = 438D8B9E290849CDDDF060E8 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1756539FCA08B1A129D9E4C4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = XScribe;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "XScribe connects to your Pocket to download completed recordings.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wisamamid.xscribe;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		2855B871C11DBE810226B903 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		63155D32BB42D31E9601A641 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/XScribe.app/XScribe";
+			};
+			name = Debug;
+		};
+		B0E9299167D4091F032FC927 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/XScribe.app/XScribe";
+			};
+			name = Release;
+		};
+		ED6B81FBA0239C72031750D4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F18BBF4BC928696BA51A6A77 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = XScribe;
+				INFOPLIST_KEY_NSBluetoothAlwaysUsageDescription = "XScribe connects to your Pocket to download completed recordings.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.wisamamid.xscribe;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4327AE36E0C8C7401ACFC2AA /* Build configuration list for PBXProject "XScribe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2855B871C11DBE810226B903 /* Debug */,
+				ED6B81FBA0239C72031750D4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		6DDD596ACAC6FECAD9EF662C /* Build configuration list for PBXNativeTarget "XScribe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1756539FCA08B1A129D9E4C4 /* Debug */,
+				F18BBF4BC928696BA51A6A77 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7ED95E26C2B0275377D6A034 /* Build configuration list for PBXNativeTarget "XScribeTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				63155D32BB42D31E9601A641 /* Debug */,
+				B0E9299167D4091F032FC927 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 2BE38A1717FBDC2CA1C76401 /* Project object */;
+}

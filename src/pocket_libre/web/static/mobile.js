@@ -12,11 +12,15 @@ const statusFor = (item, processing) => {
 };
 let activeJob;
 let listSignature;
+let matches = [];
+let searchError = "";
+let searchSequence = 0;
+let searchTimer;
 
 function renderList() {
   const term = el("search").value.trim().toLowerCase();
-  const rows = recordings.filter((item) => `${item.name} ${item.group}`.toLowerCase().includes(term));
-  const signature = JSON.stringify([rows, activeJob, term]);
+  const rows = term ? matches : recordings;
+  const signature = JSON.stringify([rows, activeJob, term, searchError]);
   if (signature === listSignature) return;
   listSignature = signature;
   el("recordings").replaceChildren(...rows.map((item) => {
@@ -27,12 +31,19 @@ function renderList() {
     const date = new Date(item.timestamp * 1000).toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"});
     meta.textContent = `${item.group === "imports" ? "Import" : "Pocket"} · ${date} · ${statusFor(item, activeJob)}`;
     button.append(meta);
+    if (item.match) {
+      const excerpt = document.createElement("small");
+      excerpt.textContent = item.match;
+      button.append(excerpt);
+    }
     button.addEventListener("click", () => show(item));
     row.append(button);
     return row;
   }));
   el("empty").hidden = rows.length > 0;
-  el("empty").textContent = term ? "No matching recordings." : "Import an audio file or sync your Pocket to get started.";
+  el("empty").textContent = term
+    ? searchError || "No matching recordings."
+    : "Import an audio file or sync your Pocket to get started.";
 }
 
 async function request(url, options) {
@@ -44,13 +55,18 @@ async function request(url, options) {
   return response;
 }
 
-function action(url) {
-  return request(url, {method: "POST", headers: {"X-Pocket-Action": "1"}});
+function action(url, data) {
+  return request(url, {
+    method: "POST",
+    headers: {"X-Pocket-Action": "1", "Content-Type": "application/json"},
+    body: data === undefined ? undefined : JSON.stringify(data),
+  });
 }
 
 async function renderDetail(item) {
-  el("processing").textContent = statusFor(item, activeJob);
-  const signature = JSON.stringify([item.group, item.key, item.failed, item.summary, item.transcript]);
+  el("processing").textContent = statusFor(item, activeJob) + (item.speakers ? " · Speaker labels" : "");
+  el("ask").hidden = !item.transcript;
+  const signature = JSON.stringify([item.group, item.key, item.failed, item.summary, item.transcript, item.export]);
   if (el("links").dataset.signature === signature || detailUpdating) return;
   detailUpdating = true;
   const base = pathFor(item);
@@ -72,6 +88,13 @@ async function renderDetail(item) {
       link.className = "button";
       link.href = `${base}/${kind}?download=true`;
       link.textContent = `Save ${kind}`;
+      links.push(link);
+    }
+    if (item.export) {
+      const link = document.createElement("a");
+      link.className = "button";
+      link.href = `${base}/export?download=true`;
+      link.textContent = "Save Markdown";
       links.push(link);
     }
     if (item.failed) {
@@ -108,6 +131,22 @@ function show(item) {
   el("links").dataset.signature = "";
   el("summary").hidden = true;
   el("transcript").hidden = true;
+  el("ask").open = false;
+  el("notes").open = false;
+  el("answer").textContent = "";
+  el("question").value = "";
+  el("notes-text").value = "";
+  el("notes-text").disabled = true;
+  el("notes-status").textContent = "";
+  const current = selected;
+  request(`${current}/notes`)
+    .then((response) => response.json())
+    .then(({notes}) => {
+      if (selected !== current) return;
+      el("notes-text").value = notes;
+      el("notes-text").disabled = false;
+    })
+    .catch((error) => { if (selected === current) el("notes-status").textContent = error.message; });
   el("back").focus();
   renderDetail(item).catch((error) => { el("processing").textContent = error.message; });
 }
@@ -120,7 +159,29 @@ el("back").addEventListener("click", () => {
   el("library").hidden = false;
   el("search").focus();
 });
-el("search").addEventListener("input", renderList);
+el("search").addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  const sequence = ++searchSequence;
+  const query = el("search").value.trim();
+  if (!query) {
+    renderList();
+    return;
+  }
+  searchTimer = setTimeout(async () => {
+    try {
+      const response = await request(`/api/search?q=${encodeURIComponent(query)}`);
+      const rows = await response.json();
+      if (sequence !== searchSequence) return;
+      matches = rows;
+      searchError = "";
+    } catch (error) {
+      if (sequence !== searchSequence) return;
+      matches = [];
+      searchError = error.message;
+    }
+    renderList();
+  }, 250);
+});
 
 async function refresh() {
   try {
@@ -148,6 +209,36 @@ el("sync").addEventListener("click", async () => {
   } catch (error) {
     el("status").textContent = error.message;
     el("sync").disabled = false;
+  }
+});
+
+el("notes-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const current = selected;
+  if (!current || el("notes-text").disabled) return;
+  try {
+    await action(`${current}/notes`, {notes: el("notes-text").value});
+    if (selected === current) el("notes-status").textContent = "Saved";
+  } catch (error) {
+    if (selected === current) el("notes-status").textContent = error.message;
+  }
+});
+
+el("ask-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const current = selected;
+  if (!current) return;
+  const button = event.submitter;
+  button.disabled = true;
+  el("answer").textContent = "Checking the transcript…";
+  try {
+    const response = await action(`${current}/ask`, {question: el("question").value});
+    const result = await response.json();
+    if (selected === current) el("answer").textContent = result.answer;
+  } catch (error) {
+    if (selected === current) el("answer").textContent = error.message;
+  } finally {
+    button.disabled = false;
   }
 });
 

@@ -26,6 +26,37 @@ class SpeakerSegment:
     speaker: str
 
 
+class CommunityDiarizer:
+    """On-device Community-1 pipeline for the mobile library."""
+
+    def __init__(self, token: str):
+        import os
+
+        os.environ.setdefault("PYANNOTE_METRICS_ENABLED", "0")
+        from pyannote.audio import Pipeline
+
+        self.pipeline = Pipeline.from_pretrained(
+            "pyannote/speaker-diarization-community-1", token=token,
+        )
+        if self.pipeline is None:
+            raise RuntimeError("Accept the Community-1 model conditions and check the token.")
+
+    def __call__(self, audio_path: str) -> list[SpeakerSegment]:
+        import torch
+        from whisper import load_audio
+
+        # Reuse Whisper's local FFmpeg decoder, including for Voice Memos.
+        waveform = torch.from_numpy(load_audio(audio_path)).unsqueeze(0)
+        result = self.pipeline({"waveform": waveform, "sample_rate": 16000})
+        names = {}
+        return [
+            SpeakerSegment(
+                turn.start, turn.end, names.setdefault(label, f"Speaker {len(names) + 1}"),
+            )
+            for turn, label in result.exclusive_speaker_diarization
+        ]
+
+
 def diarize_pyannote(audio_path: str, hf_token: str) -> list[SpeakerSegment]:
     """Diarize using pyannote.audio (high quality, needs HuggingFace token)."""
     try:

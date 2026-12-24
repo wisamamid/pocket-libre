@@ -7,31 +7,43 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 SUPPORT = Path.home() / "Library/Application Support/Pocket Libre"
 AGENTS = Path.home() / "Library/LaunchAgents"
 
 
-def install(label, arguments):
+def install(label, arguments, *, restart=True):
     domain = f"gui/{os.getuid()}"
     path = AGENTS / f"{label}.plist"
     log = SUPPORT / f"{label}.log"
     service = f"{domain}/{label}"
-    with path.open("wb") as file:
-        plistlib.dump({
-            "Label": label,
-            "ProgramArguments": arguments,
-            "RunAtLoad": True,
-            "KeepAlive": True,
-            "ThrottleInterval": 10,
-            "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"},
-            "StandardOutPath": str(log),
-            "StandardErrorPath": str(log),
-        }, file)
-    if subprocess.run(["launchctl", "print", service], capture_output=True).returncode == 0:
-        subprocess.run(["launchctl", "bootout", service], check=True)
-    subprocess.run(["launchctl", "bootstrap", domain, str(path)], check=True)
+    config = plistlib.dumps({
+        "Label": label,
+        "ProgramArguments": arguments,
+        "RunAtLoad": True,
+        "KeepAlive": True,
+        "ThrottleInterval": 10,
+        "EnvironmentVariables": {"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin"},
+        "StandardOutPath": str(log),
+        "StandardErrorPath": str(log),
+    })
+    loaded = subprocess.run(["launchctl", "print", service], capture_output=True).returncode == 0
+    if loaded and path.is_file() and path.read_bytes() == config:
+        if restart:
+            subprocess.run(["launchctl", "kickstart", "-k", service], check=True)
+    else:
+        path.write_bytes(config)
+        if loaded:
+            subprocess.run(["launchctl", "bootout", service], check=True)
+        for attempt in range(5):
+            result = subprocess.run(["launchctl", "bootstrap", domain, str(path)], capture_output=True)
+            if result.returncode == 0:
+                break
+            if attempt == 4:
+                raise RuntimeError(result.stderr.decode(errors="replace").strip())
+            time.sleep(0.4)
     print(f"{label} is installed. Log: {log}")
 
 
@@ -59,7 +71,10 @@ def main():
 
     AGENTS.mkdir(exist_ok=True)
     SUPPORT.mkdir(parents=True, mode=0o700, exist_ok=True)
-    install("local.pocket-libre.mobile", [str(Path(args.pocket_libre).absolute()), "mobile"])
+    install(
+        "local.pocket-libre.mobile", [str(Path(args.pocket_libre).absolute()), "mobile"],
+        restart=args.tunnel_token_file is None,
+    )
     if args.tunnel_token_file:
         token_path = SUPPORT / "cloudflared-token"
         with open(token_path, "w", encoding="utf-8",

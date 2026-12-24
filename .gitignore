@@ -15,3 +15,5 @@ build/
 *.tar.gz
 .ruff_cache/
 .pytest_cache/
+xcuserdata/
+*.xcresult

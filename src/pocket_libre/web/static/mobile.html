@@ -30,10 +30,28 @@
       <p id="processing" role="status"></p>
       <details open id="summary"><summary>Summary</summary><pre></pre></details>
       <details id="transcript"><summary>Transcript</summary><pre></pre></details>
+      <details id="notes">
+        <summary>Your notes</summary>
+        <form id="notes-form">
+          <label for="notes-text">Meeting notes</label>
+          <textarea id="notes-text" rows="5" maxlength="30000"></textarea>
+          <button>Save notes</button>
+          <span role="status" id="notes-status"></span>
+        </form>
+      </details>
+      <details id="ask" hidden>
+        <summary>Ask about this recording</summary>
+        <form id="ask-form">
+          <label for="question">Question about the transcript</label>
+          <input id="question" maxlength="1000" required>
+          <button>Ask</button>
+          <pre role="status" id="answer"></pre>
+        </form>
+      </details>
     </section>
     <section id="library" aria-label="Recording library">
       <label for="search">Find a recording</label>
-      <input type="search" id="search" placeholder="Name or date">
+      <input type="search" id="search" placeholder="Name, date, or words spoken" maxlength="200">
       <ul id="recordings"></ul>
       <p id="empty" hidden></p>
     </section>
