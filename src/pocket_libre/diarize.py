@@ -9,6 +9,9 @@ pyannote.audio requires:
   Accept terms at: https://huggingface.co/pyannote/speaker-diarization-3.1
 """
 
+import platform
+import sys
+from contextlib import nullcontext
 from dataclasses import dataclass
 
 from rich.console import Console
@@ -47,7 +50,15 @@ class CommunityDiarizer:
 
         # Reuse Whisper's local FFmpeg decoder, including for Voice Memos.
         waveform = torch.from_numpy(load_audio(audio_path)).unsqueeze(0)
-        result = self.pipeline({"waveform": waveform, "sample_rate": 16000})
+        # PyTorch 2.16's oneDNN LSTM fails on Apple Silicon for a batch of one
+        # (pytorch/pytorch#210121), which Community-1 uses for its last window.
+        backend = (
+            torch.backends.mkldnn.flags(enabled=False)
+            if sys.platform == "darwin" and platform.machine() == "arm64"
+            else nullcontext()
+        )
+        with backend:
+            result = self.pipeline({"waveform": waveform, "sample_rate": 16000})
         names = {}
         return [
             SpeakerSegment(
